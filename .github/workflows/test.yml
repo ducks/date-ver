@@ -1,0 +1,46 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Unit tests
+        working-directory: .github/actions/validate
+        run: node test.js
+
+      - name: Run the action on a valid version
+        uses: ./.github/actions/validate
+        with:
+          version: '20251116'
+          previous: '20251115'
+
+      - name: Run the action on an invalid version
+        id: invalid
+        continue-on-error: true
+        uses: ./.github/actions/validate
+        with:
+          version: '20250231'
+
+      - name: The invalid version must have failed
+        if: steps.invalid.outcome != 'failure'
+        run: |
+          echo "20250231 was accepted"
+          exit 1
+

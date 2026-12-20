@@ -196,6 +196,29 @@
       border-left: 4px solid var(--summary-border);
     }
 
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.5rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--summary-bg);
+      color: var(--heading-color);
+    }
+
     .spec-version {
       color: var(--muted-color);
       font-size: 0.9rem;
@@ -234,7 +257,7 @@
 
   <header>
     <h1>Date Versioning</h1>
-    <p class="spec-version">Date-Ver 20251116</p>
+    <p class="spec-version">Date-Ver 20261220</p>
   </header>
 
   <main>
@@ -248,9 +271,10 @@
 
       <p>Date-Ver is ideal for:</p>
       <ul>
-        <li>Projects with time-based release schedules (Ubuntu 24.04, 24.10)</li>
+        <li>Projects with time-based release schedules</li>
         <li>Applications where "what changed" matters less than "when it was released"</li>
         <li>Systems where users care about freshness over compatibility</li>
+        <li>Libraries that state their compatibility as a support window in time (see <a href="#libraries-and-compatibility">Libraries and compatibility</a>)</li>
         <li>Projects that want automatic, meaningful version numbers</li>
       </ul>
 
@@ -264,15 +288,15 @@
       <ol>
         <li>A Date-Ver version MUST take the form YYYY, YYYYMM, or YYYYMMDD where YYYY is a four-digit year, MM is a two-digit month (01-12), and DD is a two-digit day (01-31). Each component MUST be zero-padded to its full width.</li>
 
-        <li>Components MAY be separated by a single character separator. If a separator is used, the same separator MUST be used consistently throughout the version. Valid examples: 20251115, 2025.11.15, 2025-11-15, 2025/11/15. Invalid: 2025.11-15 (mixed separators). Versions with different separators are considered equivalent: 20251115 = 2025.11.15 = 2025-11-15.</li>
+        <li>Components MAY be separated by a single character separator. If a separator is used, the same separator MUST be used consistently throughout the version. Valid examples: 20251115, 2025.11.15, 2025-11-15, 2025/11/15. Invalid: 2025.11-15 (mixed separators). Versions with different separators denote the same date: 20251115, 2025.11.15 and 2025-11-15 are all November 15, 2025. A project MUST use the same form (the same separator, or none) for every release, because tools that compare versions treat the forms as different numbers: to RubyGems, 2025.11.16 sorts before 20251115.</li>
 
         <li>A version using year-only format (YYYY) represents any release in that year. A version using year-month format (YYYYMM) represents any release in that month. A version using year-month-day format (YYYYMMDD) represents a release on that specific day.</li>
 
         <li>Versions MUST represent valid dates. Invalid dates like 20251301 (month 13) or 20250231 (February 31) are forbidden.</li>
 
-        <li>Additional identifiers MAY be appended to the date using the chosen separator. This includes sequence numbers, pre-release identifiers, or build metadata. If no separator was used in the date portion, any separator MAY be chosen for additional identifiers, and that separator MUST be used consistently. Examples: 20251115.1, 20251115.alpha.1, 2025-11-15-rc-2, 2025/11/15/beta/1. Each identifier MUST comprise only ASCII alphanumerics [0-9A-Za-z] and MUST NOT be empty. Numeric identifiers MUST NOT contain leading zeros. Pre-release identifiers have lower precedence than versions without them.</li>
+        <li>Additional identifiers MAY be appended to the date. They MUST be separated from the date and from each other by a separator: the date's own separator if it has one; if it has none, any one separator, used consistently. Identifiers can be sequence numbers, pre-release identifiers, or build metadata. Examples: 20251115.1, 20251115.alpha.1, 2025-11-15-rc-2, 2025/11/15/beta/1. Invalid: 202511151 (no separator before the identifier). When the date is separated, a two-digit number after the year is its month and a two-digit number after the month is its day: 2025.11 is November 2025, not release 11 of 2025. Each identifier MUST comprise only ASCII alphanumerics [0-9A-Za-z] and MUST NOT be empty. Numeric identifiers MUST NOT contain leading zeros. Pre-release identifiers have lower precedence than versions without them.</li>
 
-        <li>Precedence is determined by comparing each component from left to right. More specific versions (with more components) have higher precedence than less specific versions within the same time period. When comparing versions with separators, strip separators first. Examples:
+        <li>Precedence is determined by comparing each component from left to right. More specific versions (with more components) have higher precedence than less specific versions within the same time period. Examples:
           <ul>
             <li>2024 &lt; 2025</li>
             <li>202510 &lt; 202511</li>
@@ -280,12 +304,63 @@
             <li>2025 &lt; 202501 &lt; 20250101</li>
             <li>20251115 &lt; 20251115.1 &lt; 20251115.2</li>
             <li>20251115.alpha &lt; 20251115.beta &lt; 20251115</li>
-            <li>2025.11.15 = 2025-11-15 = 20251115 (equivalent after stripping separators)</li>
           </ul>
         </li>
 
-        <li>A project MAY change granularity between releases. A project using YYYY format may switch to YYYYMM or YYYYMMDD at any time. This is valid: 2024 → 202505 → 20250601.</li>
+        <li>A project MAY move to a finer granularity between releases (YYYY to YYYYMM to YYYYMMDD) but MUST NOT move back to a coarser one. This is valid: 2024 → 202505 → 20250601. This is not: 20250601 → 202512. Tools that compare versions as numbers see 202512 as smaller than 20250601, so a coarser version after a finer one sorts as older even when it is newer.</li>
       </ol>
+    </section>
+
+    <section id="package-ecosystems">
+      <h2>Package ecosystems</h2>
+      <p>Most package managers have their own version grammar, and a published version has to satisfy it. Where an ecosystem cannot hold a Date-Ver version as written, use the mapping below. The mapped version is still the release date first.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ecosystem</th><th>Use</th><th>Pre-release</th><th>Avoid</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>RubyGems</td>
+              <td><code>20251115</code>, <code>20251115.1</code>, or <code>2025.11.15</code></td>
+              <td><code>20251115.rc.1</code></td>
+              <td>hyphens (<code>2025-11-15</code> becomes the pre-release <code>2025.pre.11.pre.15</code>), slashes (rejected)</td>
+            </tr>
+            <tr>
+              <td>PyPI (PEP 440)</td>
+              <td><code>20251115</code>, <code>20251115.1</code></td>
+              <td><code>20251115rc1</code> (<code>20251115.rc.1</code> is normalized to this)</td>
+              <td>dotted dates (<code>2025.01.05</code> is normalized to <code>2025.1.5</code>), hyphens and slashes (rejected)</td>
+            </tr>
+            <tr>
+              <td>Cargo, npm (SemVer)</td>
+              <td><code>YYYYMMDD.N.0</code>: <code>20251115.0.0</code>, then <code>20251115.1.0</code> for a second release that day</td>
+              <td><code>20251115.0.0-rc.1</code></td>
+              <td><code>20251115</code> (needs three components), zero-padded dotted dates (<code>2025.01.05</code> is rejected)</td>
+            </tr>
+            <tr>
+              <td>Go modules</td>
+              <td><code>v0.YYYYMMDD.N</code>: <code>v0.20251115.0</code></td>
+              <td><code>v0.20251115.0-rc.1</code></td>
+              <td><code>v20251115.0.0</code>: a major version of 2 or more must also appear in the module path (<code>/v20251115</code>), so every release would be a new module</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>SemVer ecosystems read <code>YYYYMMDD.N.0</code> as a major version per day. Their default range (<code>^20251115.0.0</code>) then matches only that day's releases, so dependents SHOULD declare a lower bound instead (<code>&gt;=20251115.0.0</code>), as described below. Mapped versions follow the ecosystem's grammar rather than rule 5 (<code>20251115.0.0-rc.1</code> uses two separators), and each reads back to the Date-Ver version it stands for: <code>20251115.1.0</code> is <code>20251115.1</code>, <code>20251115.0.0-rc.1</code> is <code>20251115.rc.1</code>.</p>
+    </section>
+
+    <section id="libraries-and-compatibility">
+      <h2>Libraries and compatibility</h2>
+      <p>A Date-Ver version does not say whether a release breaks compatibility. A library using Date-Ver SHOULD say it in time instead, with a published support policy:</p>
+      <ul>
+        <li><strong>Deprecation window.</strong> Anything removed or changed incompatibly is first deprecated in a release, and the change ships no sooner than a stated period after it (for example, 6 months).</li>
+        <li><strong>Support window.</strong> Releases from a stated period are supported (for example, the last 12 months), so users can read from the version alone whether theirs still is.</li>
+        <li><strong>Changelog.</strong> Each release lists its deprecations and the removals that came due.</li>
+      </ul>
+      <p>Dependents then constrain by date: a lower bound at the oldest release with the features they need (<code>&gt;= 20251115</code>), and, if they want to avoid removals, an upper bound at the end of the deprecation window they rely on.</p>
     </section>
 
     <section>
@@ -297,7 +372,7 @@
 
       <p><strong>No breaking change anxiety:</strong> Version numbers don't signal compatibility, reducing pressure to avoid major version bumps.</p>
 
-      <p><strong>Clear freshness:</strong> Users instantly know how old a release is.</p>
+      <p><strong>Clear freshness:</strong> Users instantly know how old a release is, and with a support policy, whether it is still supported.</p>
     </section>
 
     <section>
@@ -307,20 +382,20 @@
       <p>Use UTC for determining the date. Document this in your project.</p>
 
       <h3>What if I release twice on the same day?</h3>
-      <p>Use sequence numbers: 20251115.1, 20251115.2.</p>
+      <p>Use sequence numbers: 20251115.1, 20251115.2. In SemVer ecosystems: 20251115.0.0, 20251115.1.0.</p>
 
       <h3>Can I mix granularities?</h3>
-      <p>Yes! A project can use 2024, then 202505, then 20250601. More specific versions are always considered newer within the same period.</p>
+      <p>You can move to a finer one: 2024, then 202505, then 20250601. More specific versions are always considered newer within the same period. Once you are on a finer granularity, stay on it (rule 7).</p>
 
       <h3>What about pre-releases?</h3>
-      <p>Append identifiers using your chosen separator: 20251115.alpha.1, 2025-11-15-rc-2.</p>
+      <p>Append identifiers using your chosen separator: 20251115.alpha.1, 2025-11-15-rc-2. Check the <a href="#package-ecosystems">ecosystem table</a> for the form your package manager accepts.</p>
 
       <h3>Should I use Date-Ver or SemVer?</h3>
-      <p>Use SemVer if you need to communicate compatibility (libraries, APIs).<br>
-      Use Date-Ver if you care about release timing (applications, utilities, distributions).</p>
+      <p>Use SemVer if your dependents rely on the version number itself to tell them when an upgrade is safe.<br>
+      Use Date-Ver if you care about release timing (applications, utilities, distributions), or for a library that publishes a support policy in time.</p>
 
       <h3>Does Date-Ver work with existing tools?</h3>
-      <p>Most version comparison tools sort Date-Ver correctly since it uses lexicographic ordering.</p>
+      <p>Yes, within the rules above. Tools compare versions component by component as numbers, not as strings. A project that keeps one form (rule 2) and never moves to a coarser granularity (rule 7) sorts in release order everywhere. For package managers with their own grammar, see <a href="#package-ecosystems">Package ecosystems</a>.</p>
     </section>
 
     <section>
