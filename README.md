@@ -33,19 +33,26 @@ semantic versioning. Instead of `1.2.3` or `2.0.0`, versions are `20251115`,
 - Tools where freshness matters more than compatibility
 - Internal tools and utilities
 
+**Also works for:**
+
+- Libraries that publish a support policy in time (deprecation and support
+  windows; see the spec's Libraries and compatibility section)
+
 **Not a good fit:**
-- Libraries with semver expectations
+
+- Libraries whose dependents rely on the version number alone to tell them
+  when an upgrade is safe
 - APIs where compatibility signals matter
 - Projects following strict semver contracts
 
 ## Read the Spec
 
-See [DATE-VER.md](DATE-VER.md) for the complete specification.
+See [DATE-VER.md](DATE-VER.md) for the complete specification. It also maps
+Date-Ver onto RubyGems, PyPI, Cargo, npm and Go versions.
 
 ## Projects Using DateVer
 
 - [yaml-janitor](https://github.com/ducks/yaml-janitor) - YAML formatter (YYYYMMDD)
-- Ubuntu - Linux distribution (YY.MM with dots)
 - Your project here!
 
 ## Contributing

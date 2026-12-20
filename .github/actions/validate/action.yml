@@ -8,6 +8,14 @@ inputs:
   version:
     description: 'Version string to validate (e.g., 20251116, 2025.11.16, 2025-11-16)'
     required: true
+  previous:
+    description: 'The previous release, to check the version may follow it: same form, no coarser granularity, newer'
+    required: false
+    default: ''
+  ecosystem:
+    description: 'The form the versions are written in: date-ver (as written), semver (Cargo, npm: YYYYMMDD.N.0), go (v0.YYYYMMDD.N) or pep440 (YYYYMMDD[.N][rcN])'
+    required: false
+    default: 'date-ver'
 runs:
   using: 'node20'
   main: 'index.js'
