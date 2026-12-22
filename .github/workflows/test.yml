@@ -15,15 +15,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - run: python -m pip install -r requirements.txt
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Unit tests
-        working-directory: .github/actions/validate
-        run: node test.js
+      - run: make test
 
       - name: Run the action on a valid version
         uses: ./.github/actions/validate

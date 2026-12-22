@@ -1,0 +1,8 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://date-ver.com/schema.json",
+  "title":"Date-Ver candidate string",
+  "description":"Shape filter for the toolkit punctuation profile. Parse with rules 1–5 to check delimiter consistency, date boundaries, numeric padding and calendar validity. Check ordering and project history separately.",
+  "type":"string",
+  "pattern":"^[0-9]{4}(?:[0-9]{2}(?:[0-9]{2})?)?(?:[^A-Za-z0-9][A-Za-z0-9]+)*$"
+}
