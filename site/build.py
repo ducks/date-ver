@@ -53,14 +53,19 @@ def links(prefix='/', names=artifacts):
 
 def page(path, title, content, version='', scripts=''):
     pages.append(path)
-    subtitle = f'<p class="spec-version">Date-Ver {version}</p>' if version else ''
+    if version:
+        subtitle = f'<p class="spec-version">Date-Ver {version}</p>'
+    else:
+        subtitle = f'<h2>{escape(title)}</h2>'
+    # Published revision HTML is frozen. theme.js adds the home link there.
+    heading = 'Date Versioning' if version and path != '/' else '<a href="/">Date Versioning</a>'
     write(path + 'index.html', (site/'page.html').read_text().format(
         title=title, host=host, path=path, spec_path=path if version else '/',
-        scripts=scripts, subtitle=subtitle, content=content))
+        scripts=scripts, heading=heading, subtitle=subtitle, content=content))
 
 
 def badges():
-    gallery = '<p>A badge links to the specification. It does not certify compliance. <a href="/tools/#generate">Download a custom version badge</a>.</p>'
+    gallery = '<p>A badge links to the specification. It does not certify compliance. <a href="/tools/generate/">Download a custom version badge</a>.</p>'
     for i, name in enumerate(['badge', 'badges/datever', 'badges/flat', 'badges/flat-square']):
         path = '/' + name + '.svg'
         square = str(name.endswith('square')).lower()
@@ -162,8 +167,39 @@ for asset in [*site.glob('*.js'), site/'style.css', site/'favicon.svg', Path('.g
 copy = '<script defer src="/copy.js"></script>'
 badges()
 archive(fixtures())
-page('/tools/', 'DateVer tools', (site/'tools.html').read_text(), scripts=copy)
+tools = {
+    'generate': ('Generate a version', 'Choose a UTC release date, format and package ecosystem. Export a version badge.'),
+    'validate': ('Validate a version', 'Check calendar dates, identifiers and package compatibility.'),
+    'compare': ('Compare versions', 'Check precedence and see when the rules leave the order open.'),
+    'next': ('Next release', 'Calculate the next version for a target date and release policy.'),
+    'ranges': ('Dependency ranges', 'Find matching releases and estimate support dates.'),
+}
+entries = ''.join(f'<dt><a id="{slug}" href="/tools/{slug}/">{name}</a></dt><dd>{description}</dd>\n'
+                  for slug, (name, description) in tools.items())
+page('/tools/', 'DateVer tools', (site/'tools.html').read_text().format(entries=entries),
+     scripts='<script defer src="/tool-links.js"></script>')
 
+ranges = (site/'ranges.md').read_text()
+target = (site/'target.html').read_text()
+for slug, (name, description) in tools.items():
+    nav = '<nav aria-label="Tools">' + ''.join(
+        f'<a href="/tools/{key}/"' + (' aria-current="page"' if key == slug else '') + f'>{label}</a>'
+        for key, (label, _) in tools.items()) + '</nav>'
+    content = nav + f'<p>{description}</p>'
+    assets = ['core', 'toolkit']
+    if slug == 'ranges':
+        content += (site/'ranges.html').read_text() + render(ranges)
+        assets.extend(['ranges', 'range-form'])
+    else:
+        content += '<noscript>Enable JavaScript for local calculations or read the <a href="/#date-ver-specification">rules</a>.</noscript>'
+        content += (site/f'{slug}.html').read_text().format(target=target)
+        if slug == 'generate':
+            assets.extend(['badge', 'copy'])
+        assets.append('forms')
+    scripts = ''.join(f'<script defer src="/{asset}.js"></script>' for asset in assets)
+    page(f'/tools/{slug}/', name, content, scripts=scripts)
+
+tool_links = '\n'.join(f'- [{name}]({host}/tools/{slug}/)' for slug, (name, _) in tools.items())
 syntax = dict(downloads(current))
 for path, content in syntax.items():
     write(path, content)
@@ -188,6 +224,7 @@ intro = f"""# DateVer {current}
 - [ABNF]({host}/grammar.abnf)
 - [Conformance cases]({host}/test-vectors.json)
 - [Local browser tools]({host}/tools/)
+{tool_links}
 - [Release automation]({host}/using/)
 - [Full documentation]({host}/llms-full.txt)
 
@@ -197,7 +234,8 @@ For automated releases take the UTC date, handle same-period repeats, validate a
 """
 write('llms.txt', intro)
 write('llms-full.txt', intro + '\n' + Path('DATE-VER.md').read_text() +
-      '\n# Using DateVer\n\n' + (guide + '\n# Grammar and regex\n\n' + reference).replace('](/', '](' + host + '/'))
+      '\n# Using DateVer\n\n' + (guide + '\n# Grammar and regex\n\n' + reference +
+       '\n# Dependency ranges\n\n' + ranges).replace('](/', '](' + host + '/'))
 write('sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       ''.join(f'<url><loc>{host}{path}</loc></url>\n' for path in pages) + '</urlset>\n')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {host}/sitemap.xml\n')

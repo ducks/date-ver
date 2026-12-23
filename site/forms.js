@@ -58,4 +58,3 @@ for (const form of document.forms) {
   form.oninput = () => render(form);
   render(form);
 }
-target.onchange = () => { render(get('generate')); render(get('validate')); };

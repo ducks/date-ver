@@ -1,3 +1,12 @@
+// Add the same home link to immutable revision pages.
+const heading = document.querySelector('header h1');
+if (!heading.querySelector('a')) {
+  const home = document.createElement('a');
+  home.href = '/';
+  home.textContent = heading.textContent;
+  heading.replaceChildren(home);
+}
+
 const themeToggle = document.getElementById('themeToggle');
 const html = document.documentElement;
 try {

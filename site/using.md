@@ -1,4 +1,4 @@
-Start with the [generator](/tools/). Pick one date form and a UTC release schedule. Keep a changelog and document your support window. For this example, the first release is `20251115`, the next is `20251115.1`, and a preview of the first was `20251115.rc.1`.
+Start with the [generator](/tools/generate/). Pick one date form and a UTC release schedule. Keep a changelog and document your support window. For this example, the first release is `20251115`, the next is `20251115.1`, and a preview of the first was `20251115.rc.1`.
 
 ## Native versions and mappings
 

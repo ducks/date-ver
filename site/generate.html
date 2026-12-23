@@ -1,0 +1,16 @@
+<form id="generate">
+{target}<div class="fields">
+<label>Release date<input type="date" name="day" required></label>
+<label>Precision<select name="precision"><option value="3">Day</option><option value="2">Month</option><option value="1">Year</option></select></label>
+<label>Date separator<select name="form"><option value="">Compact</option><option>.</option><option>-</option><option>/</option><option>_</option></select></label>
+<label>Compact date suffix separator<select name="delimiter"><option>.</option><option>-</option><option>/</option><option>_</option></select></label>
+<label>Sequence (optional)<input name="sequence" inputmode="numeric" placeholder="1"></label>
+<label>Prerelease (optional)<input name="pre" placeholder="rc.1"></label>
+</div>
+<label>Native DateVer<input readonly id="native"></label>
+<button type="button" data-copy="native">Copy version</button>
+<a id="download" download="datever.svg" hidden>Download version badge</a>
+<label id="mappedLabel" hidden>Package or tag spelling<input readonly id="mapped"></label>
+<button hidden type="button" data-copy="mapped">Copy mapping</button>
+<output></output>
+</form>

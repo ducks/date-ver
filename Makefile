@@ -9,6 +9,7 @@ dev: build
 test: build
 	node .github/actions/validate/test.js
 	node tests/toolkit.js
+	node tests/ranges.js
 	python3 tests/site.py
 	python3 tests/grammar.py
 	@set -eu; manifest=$$(mktemp); trap 'rm -f "$$manifest"' EXIT; \
