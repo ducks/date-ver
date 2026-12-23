@@ -1,51 +1,5 @@
-<p>Dates default to UTC. Daily compact dates follow the FAQ examples. Choose a form once per project and keep or increase precision.</p>
-<nav><a href="#generate">Generate</a><a href="#validate">Validate</a><a href="#compare">Compare</a><a href="#next">Next release</a><a href="/tools/ranges/">Dependency ranges</a></nav>
-<noscript>Enable JavaScript for local calculations, or use the <a href="/#date-ver-specification">numbered rules</a>.</noscript>
-<label>Target for generation and validation
-<select id="target"><option>DateVer</option><option>RubyGems</option><option>Cargo</option><option>npm</option><option>PyPI</option><option>Go</option><option>Git</option><option>GitHub</option><option>OCI</option><option>Nix</option></select></label>
-<form id="generate">
-<h2>Generate a version</h2>
-<div class="fields">
-<label>Release date<input type="date" name="day" required></label>
-<label>Precision<select name="precision"><option value="3">Day</option><option value="2">Month</option><option value="1">Year</option></select></label>
-<label>Date separator<select name="form"><option value="">Compact</option><option>.</option><option>-</option><option>/</option><option>_</option></select></label>
-<label>Compact date suffix separator<select name="delimiter"><option>.</option><option>-</option><option>/</option><option>_</option></select></label>
-<label>Sequence (optional)<input name="sequence" inputmode="numeric" placeholder="1"></label>
-<label>Prerelease (optional)<input name="pre" placeholder="rc.1"></label>
-</div>
-<label>Native DateVer<input readonly id="native"></label>
-<button type="button" data-copy="native">Copy version</button>
-<a id="download" download="datever.svg" hidden>Download version badge</a>
-<label id="mappedLabel" hidden>Package or tag spelling<input readonly id="mapped"></label>
-<button hidden type="button" data-copy="mapped">Copy mapping</button>
-<output></output>
-</form>
-<form id="validate">
-<h2>Validate a version</h2>
-<label>Native version<input name="version" value="2024-02-29-rc-1" required></label>
-<button>Validate</button>
-<output></output>
-</form>
-<p>Valid means one version passes the syntax and calendar checks. Check project history separately. The toolkit reads punctuation as a delimiter, a leading numeric identifier as a sequence and alpha, beta or rc as prerelease examples. Other labels may also be metadata. The GitHub Action supports only dot, slash and hyphen and years from 1000.</p>
-<form id="compare">
-<h2>Compare versions</h2>
-<div class="fields">
-<label>First version<input name="left" value="20251115.alpha" required></label>
-<label>Second version<input name="right" value="20251115.beta" required></label>
-</div><button>Compare</button><output></output>
-</form>
-<form id="next">
-<h2>Next release</h2>
-<div class="fields">
-<label>Current version<input name="version" value="20251115" required></label>
-<label>Target date<input type="date" name="day" required></label>
-</div>
-<label>Within the same period<select name="policy"><option value="stable">Finalize a preview or increment the sequence</option><option value="preview">Increment a preview number</option><option value="wait">One release per period</option></select></label>
-<p>A new period starts with the bare date. The calculator keeps the current precision and delimiter. New compact suffixes use a dot.</p>
-<button>Calculate</button><output></output>
-</form>
+<p>Choose a tool to work with native DateVer versions. All calculations run locally in your browser.</p>
+<dl class="tool-list">
+{entries}
+</dl>
 <p>See the <a href="/regex/">grammar and implementation FAQ</a>, <a href="/using/">package constraints and workflows</a> or download <a href="/test-vectors.json">conformance fixtures</a>.</p>
-<script defer src="/core.js"></script>
-<script defer src="/toolkit.js"></script>
-<script defer src="/badge.js"></script>
-<script defer src="/forms.js"></script>

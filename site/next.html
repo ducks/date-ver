@@ -1,0 +1,9 @@
+<form id="next">
+<div class="fields">
+<label>Current version<input name="version" value="20251115" required></label>
+<label>Target date<input type="date" name="day" required></label>
+</div>
+<label>Within the same period<select name="policy"><option value="stable">Finalize a preview or increment the sequence</option><option value="preview">Increment a preview number</option><option value="wait">One release per period</option></select></label>
+<p>A new period starts with the bare date. The calculator keeps the current precision and delimiter. New compact suffixes use a dot.</p>
+<button>Calculate</button><output></output>
+</form>

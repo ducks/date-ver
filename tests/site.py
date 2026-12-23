@@ -14,6 +14,7 @@ root = Path('dist')
 host = 'https://date-ver.com'
 documents = {}
 links = []
+tool_paths = {f'/tools/{slug}/' for slug in ('generate', 'validate', 'compare', 'next', 'ranges')}
 parser = html5lib.HTMLParser(strict=True, namespaceHTMLElements=False)
 for file in sorted(root.rglob('*')):
     if not file.is_file():
@@ -40,6 +41,27 @@ for file in sorted(root.rglob('*')):
             raise ValueError(file) from e
         assert len(doc.findall('.//h1')) == 1 and doc.find('.//title').text
         assert doc.find('.//link[@rel="canonical"]').get('href') == host + path
+        heading = doc.find('.//header/h1')
+        assert ''.join(heading.itertext()) == 'Date Versioning'
+        if path == '/spec/' or not path.startswith('/spec/'):
+            assert heading.find('a').get('href') == '/'
+        if path == '/' or path.startswith('/spec/') and path != '/spec/':
+            assert doc.find('.//header/p[@class="spec-version"]').text.startswith('Date-Ver ')
+        else:
+            assert doc.find('.//header/h2').text == doc.find('.//title').text.removesuffix(' - DateVer')
+        if path == '/tools/':
+            assert not doc.findall('.//form')
+            assert {a.get('href') for a in doc.findall('.//dt/a')} == tool_paths
+            for a in doc.findall('.//dt/a'):
+                assert a.get('href') == f"/tools/{a.get('id')}/"
+        elif path in tool_paths:
+            assert len(doc.findall('.//form')) == 1
+            assert len(doc.findall('.//output')) == 1
+            nav = doc.find('.//nav[@aria-label="Tools"]')
+            assert {a.get('href') for a in nav} == tool_paths
+            assert [a.get('href') for a in nav if a.get('aria-current')] == [path]
+            assert (doc.find('.//select[@id="target"]') is not None) == (
+                path in ('/tools/generate/', '/tools/validate/'))
         ids = [element.get('id') for element in doc.iter() if element.get('id')]
         assert len(ids) == len(set(ids))
         documents[path] = set(ids)

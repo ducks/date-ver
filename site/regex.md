@@ -1,6 +1,6 @@
 Use the [numbered rules](/#date-ver-specification) to decide conformance.
 These implementation notes for DateVer VERSION describe the forms offered
-by the [generator](/tools/#generate). The specification leaves some choices open.
+by the [generator](/tools/generate/). The specification leaves some choices open.
 
 ## Grammar downloads
 
