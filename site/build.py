@@ -164,6 +164,9 @@ badges()
 archive(fixtures())
 page('/tools/', 'DateVer tools', (site/'tools.html').read_text(), scripts=copy)
 
+ranges = (site/'ranges.md').read_text()
+page('/tools/ranges/', 'Dependency ranges', (site/'ranges.html').read_text() + render(ranges))
+
 syntax = dict(downloads(current))
 for path, content in syntax.items():
     write(path, content)
@@ -188,6 +191,7 @@ intro = f"""# DateVer {current}
 - [ABNF]({host}/grammar.abnf)
 - [Conformance cases]({host}/test-vectors.json)
 - [Local browser tools]({host}/tools/)
+- [Dependency ranges and support dates]({host}/tools/ranges/)
 - [Release automation]({host}/using/)
 - [Full documentation]({host}/llms-full.txt)
 
@@ -197,7 +201,8 @@ For automated releases take the UTC date, handle same-period repeats, validate a
 """
 write('llms.txt', intro)
 write('llms-full.txt', intro + '\n' + Path('DATE-VER.md').read_text() +
-      '\n# Using DateVer\n\n' + (guide + '\n# Grammar and regex\n\n' + reference).replace('](/', '](' + host + '/'))
+      '\n# Using DateVer\n\n' + (guide + '\n# Grammar and regex\n\n' + reference +
+       '\n# Dependency ranges\n\n' + ranges).replace('](/', '](' + host + '/'))
 write('sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       ''.join(f'<url><loc>{host}{path}</loc></url>\n' for path in pages) + '</urlset>\n')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {host}/sitemap.xml\n')

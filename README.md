@@ -108,3 +108,12 @@ Found an issue with the spec? Have suggestions? Open an issue or PR.
 ## License
 
 Creative Commons - CC BY 4.0
+
+## Dependency ranges
+
+Run `make dev` and open http://127.0.0.1:8000/tools/ranges/ to check one
+version or a list against bounds such as `>=20260601 <20260901`. The
+calculator reuses the toolkit comparator, keeps unknown results explicit
+and reports equally ranked matches together. Optional UTC support days
+use a project policy independent of the range. This syntax is local to
+the toolkit. See site/ranges.md for examples and prerelease behavior.

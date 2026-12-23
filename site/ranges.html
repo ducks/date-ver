@@ -1,0 +1,28 @@
+<p>Check one release or find the newest match in a list of native DateVer versions. Calculations stay in your browser.</p>
+<noscript>Enable JavaScript to check releases. The examples below explain how to check them by hand.</noscript>
+<form id="range-form">
+<label>Dependency range
+<input name="expression" spellcheck="false" required value="&gt;=20260601 &lt;20260901" aria-describedby="range-help"></label>
+<p id="range-help">Use &lt;, &lt;=, =, &gt;= or &gt; directly before each version. Separate conditions with spaces. Every condition must hold.</p>
+<label>Releases, one per line
+<textarea name="releases" rows="5" required spellcheck="false">20260531
+20260601
+20260831
+20260831.1
+20260901</textarea></label>
+<details>
+<summary>Estimate support dates (optional)</summary>
+<p>Enter the project's support period in UTC days. Day one is the release date. This estimate needs daily precision and leaves the range results unchanged.</p>
+<div class="fields">
+<label>Days of support<input type="number" name="days" min="1" step="1" placeholder="365"></label>
+<label>Check support on<input type="date" name="asOf" max="9999-12-31"></label>
+</div>
+</details>
+<button>Check releases</button>
+<output></output>
+</form>
+<ul id="range-results"></ul>
+<script defer src="/core.js"></script>
+<script defer src="/toolkit.js"></script>
+<script defer src="/ranges.js"></script>
+<script defer src="/range-form.js"></script>
