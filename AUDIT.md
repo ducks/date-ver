@@ -43,3 +43,16 @@ Generate badges, derive downloads from Markdown, test fixtures against shared
 Action code, add local forms and Git snapshots, then comparison, release
 guidance, discovery and evidence-based adoption links. Gate Pages on an offline
 build and checks. Keep the current Markdown byte-identical.
+
+## Implementation FAQ and grammar review
+
+The generator subset in site/grammar.py is informative. The two grammar
+downloads share productions. They constrain numeric padding and reserve
+two-digit date fields while leaving calendar checks to the parser. See
+site/regex.md for examples and release recovery guidance. This adds no
+requirements on other implementations.
+
+Before expanding the normative rules, decide whether to define release
+immutability, withdrawals, backports and the event that determines a
+release date. Existing FAQ guidance on UTC does not distinguish build time
+from publication time. Keep those choices in project policy for now.

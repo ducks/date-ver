@@ -10,6 +10,7 @@ test: build
 	node .github/actions/validate/test.js
 	node tests/toolkit.js
 	python3 tests/site.py
+	python3 tests/grammar.py
 	@set -eu; manifest=$$(mktemp); trap 'rm -f "$$manifest"' EXIT; \
 	  find dist -type f -exec sha256sum {} + | LC_ALL=C sort > "$$manifest"; \
 	  python3 site/build.py; \
