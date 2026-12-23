@@ -61,6 +61,13 @@ See [Using DateVer](site/using.md) for package mappings, shell and GitHub
 Actions examples. [Generate or validate a version](https://date-ver.com/tools/)
 or [copy a badge](https://date-ver.com/badges/). Badges are informational.
 
+## Implementing DateVer
+
+https://date-ver.com/regex/ includes a parser FAQ, JavaScript and Python
+examples, and links to /grammar.ebnf and /grammar.abnf. The grammars cover
+the generator's four separators. Apply calendar and release-history checks
+separately. The numbered rules remain authoritative.
+
 ## Development
 
 Use a full clone. Run `nix-shell`, or install Python 3.11+, the packages in

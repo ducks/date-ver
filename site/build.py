@@ -9,6 +9,8 @@ from pathlib import Path
 import html5lib
 import markdown
 
+from grammar import downloads
+
 out = Path('dist')
 site = Path('site')
 host = 'https://date-ver.com'
@@ -22,7 +24,8 @@ history = [
     ('1.0.0', '26054ad', 'Initial specification.'),
 ]
 current = history[0][0]
-artifacts = ['spec.md', 'spec.txt', 'spec.json', 'schema.json', 'test-vectors.json']
+artifacts = ['spec.md', 'spec.txt', 'spec.json', 'schema.json', 'test-vectors.json',
+             'grammar.ebnf', 'grammar.abnf', 'regex/']
 
 
 def command(*args):
@@ -161,6 +164,13 @@ badges()
 archive(fixtures())
 page('/tools/', 'DateVer tools', (site/'tools.html').read_text(), scripts=copy)
 
+syntax = dict(downloads(current))
+for path, content in syntax.items():
+    write(path, content)
+reference = (site/'regex.md').read_text().replace('VERSION', current).replace(
+    'PATTERN', syntax['regex/pattern.txt'])
+page('/regex/', 'Grammar and regex', render(reference))
+
 guide = (site/'using.md').read_text()
 page('/using/', 'Using DateVer', render(guide))
 intro = f"""# DateVer {current}
@@ -173,6 +183,9 @@ intro = f"""# DateVer {current}
 - [Rules and mappings]({host}/spec.json)
 - [Archive]({host}/spec/)
 - [Candidate string schema]({host}/schema.json)
+- [Grammar, regex and implementation FAQ]({host}/regex/)
+- [EBNF]({host}/grammar.ebnf)
+- [ABNF]({host}/grammar.abnf)
 - [Conformance cases]({host}/test-vectors.json)
 - [Local browser tools]({host}/tools/)
 - [Release automation]({host}/using/)
@@ -184,7 +197,7 @@ For automated releases take the UTC date, handle same-period repeats, validate a
 """
 write('llms.txt', intro)
 write('llms-full.txt', intro + '\n' + Path('DATE-VER.md').read_text() +
-      '\n# Using DateVer\n\n' + guide.replace('](/', '](' + host + '/'))
+      '\n# Using DateVer\n\n' + (guide + '\n# Grammar and regex\n\n' + reference).replace('](/', '](' + host + '/'))
 write('sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       ''.join(f'<url><loc>{host}{path}</loc></url>\n' for path in pages) + '</urlset>\n')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {host}/sitemap.xml\n')
