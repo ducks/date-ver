@@ -81,6 +81,19 @@ the build and tests run offline. There are no browser libraries or npm installs.
 - `make release` prepares and validates the Pages artifact. Pushing main
   triggers the Pages workflow. The Make target neither tags nor publishes.
 
+### Automatic toolkit releases
+
+A push to main runs the release checks and deploys Pages. After a successful
+deployment, the same workflow publishes a GitHub release for the exact
+deployed commit if it is still the tip of main. The first tag each UTC day
+is YYYYMMDD. Later tags append .1, .2 and so on. Runs are serialized.
+Reruns skip commits that already have a daily DateVer tag, even on later
+days. The release job alone gets write access to repository contents.
+
+GitHub generates the release notes and source archives. Toolkit tags
+track website changes independently of the specification revision.
+To retry a failed publication, rerun the failed job in GitHub Actions.
+
 ### Specification releases
 
 [DATE-VER.md](DATE-VER.md) is canonical. Read [the audit](AUDIT.md) before
